@@ -106,6 +106,50 @@ export const projects: Project[] = [
 
   {
     slug:
+      "cybersecurity-training-tracker",
+
+    title:
+      "Cybersecurity Training and Certification Tracker",
+
+    summary:
+      "A hosted compliance dashboard that evaluates employee qualification requirements, certification expiry, renewal history, and missing training using parameterised SQL reporting.",
+
+    description:
+      "A full-stack database project demonstrating relational modelling, historical credential preservation, date-sensitive compliance classification, server-side SQL reporting, secure read-only cloud access, and interactive filtering.",
+
+    image:
+      "/projects/cybersecurity-training-tracker/dashboard-renewal-demo.png",
+
+    status:
+      "Completed",
+
+    featured:
+      true,
+
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "MySQL",
+      "TiDB Cloud",
+      "Vercel",
+      "SQL",
+    ],
+
+    highlights: [
+      "Date-sensitive qualification status reporting",
+      "Award and renewal history preservation",
+      "Missing-requirement detection with SQL LEFT JOIN",
+      "Read-only hosted database access over TLS",
+      "Interactive search and compliance filters",
+    ],
+
+    href:
+      "/projects/cybersecurity-training-tracker",
+  },
+
+  {
+    slug:
       "cybersecurity-home-lab",
 
     title:

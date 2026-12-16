@@ -7,7 +7,14 @@ import {
 } from "./lib/supabase/server";
 
 const STATIC_LAST_MODIFIED =
-  new Date("2026-08-24");
+  new Date(
+    "2026-08-24",
+  );
+
+const TRACKER_LAST_MODIFIED =
+  new Date(
+    "2026-12-16",
+  );
 
 export default async function sitemap(): Promise<
   MetadataRoute.Sitemap
@@ -60,13 +67,27 @@ export default async function sitemap(): Promise<
         `${siteUrl}/projects`,
 
       lastModified:
-        STATIC_LAST_MODIFIED,
+        TRACKER_LAST_MODIFIED,
 
       changeFrequency:
         "weekly",
 
       priority:
         0.9,
+    },
+
+    {
+      url:
+        `${siteUrl}/projects/cybersecurity-training-tracker`,
+
+      lastModified:
+        TRACKER_LAST_MODIFIED,
+
+      changeFrequency:
+        "monthly",
+
+      priority:
+        0.85,
     },
 
     {
@@ -144,7 +165,9 @@ export default async function sitemap(): Promise<
         "https://store.meetshawon.com",
 
       lastModified:
-        new Date("2026-10-30"),
+        new Date(
+          "2026-10-30",
+        ),
 
       changeFrequency:
         "weekly",
@@ -167,7 +190,7 @@ export default async function sitemap(): Promise<
         0.3,
     },
 
-        {
+    {
       url:
         `${siteUrl}/terms`,
 
@@ -190,41 +213,47 @@ export default async function sitemap(): Promise<
     await createClient();
 
   const now =
-    new Date().toISOString();
+    new Date()
+      .toISOString();
 
   // --------------------------------------------------
   // PUBLISHED BLOG POSTS
   // --------------------------------------------------
 
   const {
-    data: posts,
-    error,
-  } = await supabase
-    .from(
-      "posts",
-    )
-    .select(`
-      slug,
-      published_at,
-      updated_at
-    `)
-    .eq(
-      "status",
-      "published",
-    )
-    .lte(
-      "published_at",
-      now,
-    )
-    .order(
-      "published_at",
-      {
-        ascending:
-          false,
-      },
-    );
+    data:
+      posts,
 
-  if (error) {
+    error,
+  } =
+    await supabase
+      .from(
+        "posts",
+      )
+      .select(`
+        slug,
+        published_at,
+        updated_at
+      `)
+      .eq(
+        "status",
+        "published",
+      )
+      .lte(
+        "published_at",
+        now,
+      )
+      .order(
+        "published_at",
+        {
+          ascending:
+            false,
+        },
+      );
+
+  if (
+    error
+  ) {
     console.error(
       "Sitemap posts query failed:",
       error,
