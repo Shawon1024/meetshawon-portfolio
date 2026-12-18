@@ -14,13 +14,10 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { createClient } from "../../lib/supabase/client";
 
 export default function LabSignInForm() {
-  const router = useRouter();
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -83,8 +80,17 @@ export default function LabSignInForm() {
         return;
       }
 
-      router.push("/");
-      router.refresh();
+  const labUrl =
+    window.location.hostname ===
+      "localhost" ||
+    window.location.hostname ===
+      "lab.localhost"
+      ? "http://lab.localhost:3000"
+      : "https://lab.meetshawon.com";
+
+  window.location.assign(
+    labUrl,
+  );
     } catch (unexpectedError) {
       console.warn("Unexpected Lab sign-in error:", unexpectedError);
       setError("The Lab portal is temporarily unable to process your sign-in.");

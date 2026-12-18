@@ -10,6 +10,7 @@ import {
   Bookmark,
   ChevronDown,
   Clock3,
+  FlaskConical,
   HardDrive,
   LogOut,
   Menu,
@@ -172,6 +173,11 @@ export default function Navbar() {
   ] = useState<ProfileData | null>(
     null,
   );
+
+  const [
+    canAccessLab,
+    setCanAccessLab,
+  ] = useState(false);
 
   const [
     unreadNotifications,
@@ -650,6 +656,86 @@ export default function Navbar() {
     loadNotifications,
     supabase,
   ]);
+
+  useEffect(() => {
+  let cancelled =
+    false;
+
+  const loadLabAccess =
+    async () => {
+      if (!profile?.id) {
+        setCanAccessLab(
+          false,
+        );
+
+        return;
+      }
+
+      if (
+        profile.role ===
+        "admin"
+      ) {
+        setCanAccessLab(
+          true,
+        );
+
+        return;
+      }
+
+      const {
+        data,
+        error,
+      } = await supabase
+        .from(
+          "lab_access_members",
+        )
+        .select(
+          "status",
+        )
+        .eq(
+          "user_id",
+          profile.id,
+        )
+        .eq(
+          "status",
+          "active",
+        )
+        .maybeSingle();
+
+      if (cancelled) {
+        return;
+      }
+
+      if (error) {
+        console.warn(
+          "Navbar Lab access check failed:",
+          error,
+        );
+
+        setCanAccessLab(
+          false,
+        );
+
+        return;
+      }
+
+      setCanAccessLab(
+        data?.status ===
+          "active",
+      );
+    };
+
+  void loadLabAccess();
+
+  return () => {
+    cancelled =
+      true;
+  };
+}, [
+  profile?.id,
+  profile?.role,
+  supabase,
+]);
 
   // --------------------------------------------------
   // SYNC NOTIFICATIONS BETWEEN PAGE + NAVBAR
@@ -1969,6 +2055,29 @@ export default function Navbar() {
                     </div>
                   )}
 
+                  {canAccessLab && (
+                    <div className="border-t border-white/10 p-2">
+                      <a
+                        href="https://lab.meetshawon.com"
+                        rel="noopener noreferrer"
+                        role="menuitem"
+                        onClick={() =>
+                          setAccountOpen(
+                            false,
+                          )
+                        }
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-emerald-300 transition hover:bg-emerald-400/10"
+                      >
+                        <FlaskConical
+                          size={17}
+                          aria-hidden="true"
+                        />
+
+                        Cybersecurity Lab
+                      </a>
+                    </div>
+                  )}
+
                   {/* Sign out */}
 
                   <div className="border-t border-white/10 p-2">
@@ -2392,7 +2501,7 @@ export default function Navbar() {
                     <div
                       className={`overflow-hidden transition-all duration-300 ease-out ${
                         mobileProfileOpen
-                          ? "max-h-[650px] opacity-100"
+                          ? "max-h-[760px] opacity-100"
                           : "max-h-0 opacity-0"
                       }`}
                     >
@@ -2563,6 +2672,24 @@ export default function Navbar() {
                             />
 
                             Drive
+                          </a>
+                        )}
+
+                        {canAccessLab && (
+                          <a
+                            href="https://lab.meetshawon.com"
+                            rel="noopener noreferrer"
+                            onClick={
+                              closeMobileMenu
+                            }
+                            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-emerald-300 transition duration-200 hover:bg-emerald-400/10"
+                          >
+                            <FlaskConical
+                              size={17}
+                              aria-hidden="true"
+                            />
+
+                            Cybersecurity Lab
                           </a>
                         )}
 

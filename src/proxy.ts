@@ -413,7 +413,11 @@ export async function proxy(
   const isValidLabRoute =
     getLabRewritePath(
       pathname,
-    ) !== null;
+    ) !== null ||
+    pathMatches(
+      pathname,
+      "/auth",
+    );
 
   const isValidMediaRoute =
     getMediaRewritePath(
