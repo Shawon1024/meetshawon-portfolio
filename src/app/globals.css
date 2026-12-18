@@ -226,6 +226,13 @@ body {
    by this Next.js application.
    ================================================== */
 
-body:has([data-service-shell="lab"]) .portfolio-global-chrome {
+body:has([data-service-shell="lab"])
+  [data-service-shell="lab"]
+  > div
+  > header,
+body:has([data-service-shell="lab"])
+  [data-service-shell="lab"]
+  > div
+  > footer {
   display: none;
 }

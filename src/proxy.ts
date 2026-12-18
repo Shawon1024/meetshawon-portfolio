@@ -1,52 +1,89 @@
-import { createServerClient } from "@supabase/ssr";
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import {
+  createServerClient,
+} from "@supabase/ssr";
+import {
+  NextResponse,
+} from "next/server";
+import type {
+  NextRequest,
+} from "next/server";
 
-import { SITE_STATUS } from "./app/config/siteStatus";
+import {
+  SITE_STATUS,
+} from "./app/config/siteStatus";
 
-const DRIVE_HOSTNAME = "drive.meetshawon.com";
-const LAB_HOSTNAME = "lab.meetshawon.com";
-const MEDIA_HOSTNAME = "media.meetshawon.com";
+const MAIN_HOSTNAME =
+  "meetshawon.com";
 
-function getHostname(request: NextRequest) {
+const DRIVE_HOSTNAME =
+  "drive.meetshawon.com";
+
+const LAB_HOSTNAME =
+  "lab.meetshawon.com";
+
+const MEDIA_HOSTNAME =
+  "media.meetshawon.com";
+
+function getHostname(
+  request: NextRequest,
+) {
   return (
-    request.headers.get("x-forwarded-host") ??
-    request.headers.get("host") ??
+    request.headers.get(
+      "x-forwarded-host",
+    ) ??
+    request.headers.get(
+      "host",
+    ) ??
     ""
   )
     .split(":")[0]
     .toLowerCase();
 }
 
-function getDriveRewritePath(pathname: string) {
+function getDriveRewritePath(
+  pathname: string,
+) {
   if (pathname === "/") {
     return "/drive";
   }
 
-  if (pathname === "/dashboard") {
+  if (
+    pathname ===
+    "/dashboard"
+  ) {
     return "/drive/dashboard";
   }
 
-  if (pathname === "/access-denied") {
+  if (
+    pathname ===
+    "/access-denied"
+  ) {
     return "/drive/access-denied";
   }
 
   return null;
 }
 
-function getLabRewritePath(pathname: string) {
+function getLabRewritePath(
+  pathname: string,
+) {
   if (pathname === "/") {
     return "/lab";
   }
 
-  if (pathname === "/access-denied") {
+  if (
+    pathname ===
+    "/access-denied"
+  ) {
     return "/lab/access-denied";
   }
 
   return null;
 }
 
-function getMediaRewritePath(pathname: string) {
+function getMediaRewritePath(
+  pathname: string,
+) {
   if (pathname === "/") {
     return "/media";
   }
@@ -54,49 +91,96 @@ function getMediaRewritePath(pathname: string) {
   return null;
 }
 
-function pathMatches(pathname: string, allowedPath: string) {
+function pathMatches(
+  pathname: string,
+  allowedPath: string,
+) {
   return (
-    pathname === allowedPath || pathname.startsWith(`${allowedPath}/`)
+    pathname ===
+      allowedPath ||
+    pathname.startsWith(
+      `${allowedPath}/`,
+    )
   );
 }
 
-function mainMaintenancePathIsAllowed(pathname: string) {
+function mainMaintenancePathIsAllowed(
+  pathname: string,
+) {
   return (
-    pathMatches(pathname, "/maintenance") ||
-    pathMatches(pathname, "/contact") ||
-    pathMatches(pathname, "/api/contact") ||
-    pathMatches(pathname, "/api/health")
+    pathMatches(
+      pathname,
+      "/maintenance",
+    ) ||
+    pathMatches(
+      pathname,
+      "/contact",
+    ) ||
+    pathMatches(
+      pathname,
+      "/api/contact",
+    ) ||
+    pathMatches(
+      pathname,
+      "/api/health",
+    )
   );
 }
 
 function getRetryAfterValue() {
-  const returnDate = new Date(
-    SITE_STATUS.maintenance.expectedReturnAt,
-  );
+  const returnDate =
+    new Date(
+      SITE_STATUS
+        .maintenance
+        .expectedReturnAt,
+    );
 
-  if (Number.isNaN(returnDate.getTime())) {
+  if (
+    Number.isNaN(
+      returnDate.getTime(),
+    )
+  ) {
     return "3600";
   }
 
   return returnDate.toUTCString();
 }
 
-function applyMaintenanceHeaders(response: NextResponse) {
-  response.headers.set("Cache-Control", "no-store");
-  response.headers.set("Retry-After", getRetryAfterValue());
-  response.headers.set("X-Robots-Tag", "noindex, noarchive");
+function applyMaintenanceHeaders(
+  response: NextResponse,
+) {
+  response.headers.set(
+    "Cache-Control",
+    "no-store",
+  );
+
+  response.headers.set(
+    "Retry-After",
+    getRetryAfterValue(),
+  );
+
+  response.headers.set(
+    "X-Robots-Tag",
+    "noindex, noarchive",
+  );
 
   return response;
 }
 
 function getMaintenanceMessage(
-  scope: "website" | "drive" | "all",
+  scope:
+    | "website"
+    | "drive"
+    | "all",
 ) {
   if (scope === "all") {
     return "The website and Drive are temporarily unavailable for scheduled maintenance.";
   }
 
-  if (scope === "drive") {
+  if (
+    scope ===
+    "drive"
+  ) {
     return "Meet Shawon Drive is temporarily unavailable for scheduled maintenance.";
   }
 
@@ -105,95 +189,195 @@ function getMaintenanceMessage(
 
 function createMaintenanceResponse(
   request: NextRequest,
-  scope: "website" | "drive" | "all",
+  scope:
+    | "website"
+    | "drive"
+    | "all",
 ) {
-  if (request.nextUrl.pathname.startsWith("/api/")) {
-    const apiResponse = NextResponse.json(
-      {
-        error: getMaintenanceMessage(scope),
-        maintenance: true,
-        scope,
-        expectedReturnAt: SITE_STATUS.maintenance.expectedReturnAt,
-      },
-      { status: 503 },
-    );
+  if (
+    request.nextUrl.pathname.startsWith(
+      "/api/",
+    )
+  ) {
+    const apiResponse =
+      NextResponse.json(
+        {
+          error:
+            getMaintenanceMessage(
+              scope,
+            ),
 
-    return applyMaintenanceHeaders(apiResponse);
+          maintenance:
+            true,
+
+          scope,
+
+          expectedReturnAt:
+            SITE_STATUS
+              .maintenance
+              .expectedReturnAt,
+        },
+        {
+          status:
+            503,
+        },
+      );
+
+    return applyMaintenanceHeaders(
+      apiResponse,
+    );
   }
 
-  const maintenanceUrl = request.nextUrl.clone();
-  maintenanceUrl.pathname = "/maintenance";
-  maintenanceUrl.search = "";
+  const maintenanceUrl =
+    request.nextUrl.clone();
 
-  const maintenanceResponse = NextResponse.rewrite(maintenanceUrl, {
-    status: 503,
-  });
+  maintenanceUrl.pathname =
+    "/maintenance";
 
-  return applyMaintenanceHeaders(maintenanceResponse);
+  maintenanceUrl.search =
+    "";
+
+  const maintenanceResponse =
+    NextResponse.rewrite(
+      maintenanceUrl,
+      {
+        status:
+          503,
+      },
+    );
+
+  return applyMaintenanceHeaders(
+    maintenanceResponse,
+  );
 }
 
-export async function proxy(request: NextRequest) {
-  const hostname = getHostname(request);
-  const pathname = request.nextUrl.pathname;
+export async function proxy(
+  request: NextRequest,
+) {
+  const hostname =
+    getHostname(
+      request,
+    );
+
+  const pathname =
+    request.nextUrl.pathname;
 
   const isDriveDomain =
-    hostname === DRIVE_HOSTNAME || hostname === "drive.localhost";
+    hostname ===
+      DRIVE_HOSTNAME ||
+    hostname ===
+      "drive.localhost";
 
   const isLabDomain =
-    hostname === LAB_HOSTNAME || hostname === "lab.localhost";
+    hostname ===
+      LAB_HOSTNAME ||
+    hostname ===
+      "lab.localhost";
 
   const isMediaDomain =
-    hostname === MEDIA_HOSTNAME || hostname === "media.localhost";
+    hostname ===
+      MEDIA_HOSTNAME ||
+    hostname ===
+      "media.localhost";
 
-  const isServiceDomain = isDriveDomain || isLabDomain;
+  const isProductionLabDomain =
+    hostname ===
+    LAB_HOSTNAME;
+
+  const isProductionMediaDomain =
+    hostname ===
+    MEDIA_HOSTNAME;
+
+  const isServiceDomain =
+    isDriveDomain ||
+    isLabDomain ||
+    isMediaDomain;
 
   const mainWebsiteUnderMaintenance =
-    SITE_STATUS.mode === "site_maintenance" ||
-    SITE_STATUS.mode === "full_maintenance";
+    SITE_STATUS.mode ===
+      "site_maintenance" ||
+    SITE_STATUS.mode ===
+      "full_maintenance";
 
   const driveUnderMaintenance =
-    SITE_STATUS.mode === "drive_maintenance" ||
-    SITE_STATUS.mode === "full_maintenance";
+    SITE_STATUS.mode ===
+      "drive_maintenance" ||
+    SITE_STATUS.mode ===
+      "full_maintenance";
 
   const currentServiceUnderMaintenance =
-    isDriveDomain && driveUnderMaintenance;
+    isDriveDomain &&
+    driveUnderMaintenance;
 
   const usesSharedProductionCookies =
-    hostname === "meetshawon.com" ||
-    hostname === "www.meetshawon.com" ||
-    hostname === DRIVE_HOSTNAME ||
-    hostname === LAB_HOSTNAME ||
-    hostname === MEDIA_HOSTNAME;
+    hostname ===
+      MAIN_HOSTNAME ||
+    hostname ===
+      `www.${MAIN_HOSTNAME}` ||
+    hostname ===
+      DRIVE_HOSTNAME ||
+    hostname ===
+      LAB_HOSTNAME ||
+    hostname ===
+      MEDIA_HOSTNAME;
 
   // --------------------------------------------------
   // HIDE THE MAINTENANCE PAGE WHEN THIS HOST IS LIVE
   // --------------------------------------------------
 
   if (
-    pathMatches(pathname, "/maintenance") &&
-    ((isServiceDomain && !currentServiceUnderMaintenance) ||
-      (!isServiceDomain &&
+    pathMatches(
+      pathname,
+      "/maintenance",
+    ) &&
+    (
+      (
+        isServiceDomain &&
+        !currentServiceUnderMaintenance
+      ) ||
+      (
+        !isServiceDomain &&
         !mainWebsiteUnderMaintenance &&
-        SITE_STATUS.mode !== "scheduled"))
+        SITE_STATUS.mode !==
+          "scheduled"
+      )
+    )
   ) {
-    const homeUrl = request.nextUrl.clone();
-    homeUrl.pathname = "/";
-    homeUrl.search = "";
+    const homeUrl =
+      request.nextUrl.clone();
 
-    return NextResponse.redirect(homeUrl, { status: 307 });
+    homeUrl.pathname =
+      "/";
+
+    homeUrl.search =
+      "";
+
+    return NextResponse.redirect(
+      homeUrl,
+      {
+        status:
+          307,
+      },
+    );
   }
 
   // --------------------------------------------------
-  // DRIVE OR LAB MAINTENANCE
+  // DRIVE MAINTENANCE
   // --------------------------------------------------
 
-  if (currentServiceUnderMaintenance) {
+  if (
+    currentServiceUnderMaintenance
+  ) {
     const scope =
-      SITE_STATUS.mode === "full_maintenance"
+      SITE_STATUS.mode ===
+      "full_maintenance"
         ? "all"
         : "drive";
 
-    return createMaintenanceResponse(request, scope);
+    return createMaintenanceResponse(
+      request,
+      scope,
+    );
   }
 
   // --------------------------------------------------
@@ -203,58 +387,139 @@ export async function proxy(request: NextRequest) {
   if (
     mainWebsiteUnderMaintenance &&
     !isServiceDomain &&
-    !mainMaintenancePathIsAllowed(pathname)
+    !mainMaintenancePathIsAllowed(
+      pathname,
+    )
   ) {
     const scope =
-      SITE_STATUS.mode === "full_maintenance" ? "all" : "website";
+      SITE_STATUS.mode ===
+      "full_maintenance"
+        ? "all"
+        : "website";
 
-    return createMaintenanceResponse(request, scope);
+    return createMaintenanceResponse(
+      request,
+      scope,
+    );
+  }
+
+  // --------------------------------------------------
+  // SERVICE-SUBDOMAIN PORTFOLIO ROUTING
+  // --------------------------------------------------
+  // Lab and Media keep their own recognised service
+  // routes. Other paths are redirected to the same
+  // path on the main portfolio domain.
+
+  const isValidLabRoute =
+    getLabRewritePath(
+      pathname,
+    ) !== null;
+
+  const isValidMediaRoute =
+    getMediaRewritePath(
+      pathname,
+    ) !== null;
+
+  if (
+    (
+      isProductionLabDomain &&
+      !isValidLabRoute
+    ) ||
+    (
+      isProductionMediaDomain &&
+      !isValidMediaRoute
+    )
+  ) {
+    const mainWebsiteUrl =
+      request.nextUrl.clone();
+
+    mainWebsiteUrl.protocol =
+      "https:";
+
+    mainWebsiteUrl.hostname =
+      MAIN_HOSTNAME;
+
+    mainWebsiteUrl.port =
+      "";
+
+    return NextResponse.redirect(
+      mainWebsiteUrl,
+      {
+        status:
+          308,
+      },
+    );
   }
 
   // --------------------------------------------------
   // HOSTNAME REWRITES
   // --------------------------------------------------
 
-  let response: NextResponse;
+  let response:
+    NextResponse;
 
-  const driveRewritePath = isDriveDomain
-    ? getDriveRewritePath(pathname)
-    : null;
+  const driveRewritePath =
+    isDriveDomain
+      ? getDriveRewritePath(
+          pathname,
+        )
+      : null;
 
-  const labRewritePath = isLabDomain
-    ? getLabRewritePath(pathname)
-    : null;
+  const labRewritePath =
+    isLabDomain
+      ? getLabRewritePath(
+          pathname,
+        )
+      : null;
 
   const mediaRewritePath =
-  isMediaDomain
-    ? getMediaRewritePath(
-        pathname,
-      )
-    : null;
+    isMediaDomain
+      ? getMediaRewritePath(
+          pathname,
+        )
+      : null;
 
   const hostnameRewritePath =
     driveRewritePath ??
     labRewritePath ??
     mediaRewritePath;
 
-  if (hostnameRewritePath) {
-    const rewriteUrl = request.nextUrl.clone();
-    rewriteUrl.pathname = hostnameRewritePath;
+  if (
+    hostnameRewritePath
+  ) {
+    const rewriteUrl =
+      request.nextUrl.clone();
 
-    response = NextResponse.rewrite(rewriteUrl);
+    rewriteUrl.pathname =
+      hostnameRewritePath;
+
+    response =
+      NextResponse.rewrite(
+        rewriteUrl,
+      );
   } else {
-    response = NextResponse.next({ request });
+    response =
+      NextResponse.next({
+        request,
+      });
   }
 
   // --------------------------------------------------
   // SUPABASE ENVIRONMENT
   // --------------------------------------------------
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey =
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const supabaseUrl =
+    process.env
+      .NEXT_PUBLIC_SUPABASE_URL;
 
-  if (!supabaseUrl || !supabaseKey) {
+  const supabaseKey =
+    process.env
+      .NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (
+    !supabaseUrl ||
+    !supabaseKey
+  ) {
     return response;
   }
 
@@ -262,44 +527,84 @@ export async function proxy(request: NextRequest) {
   // SUPABASE SESSION REFRESH
   // --------------------------------------------------
 
-  const supabase = createServerClient(supabaseUrl, supabaseKey, {
-    ...(usesSharedProductionCookies
-      ? {
-          cookieOptions: {
-            domain: ".meetshawon.com",
-            path: "/",
-            sameSite: "lax" as const,
-            secure: true,
+  const supabase =
+    createServerClient(
+      supabaseUrl,
+      supabaseKey,
+      {
+        ...(usesSharedProductionCookies
+          ? {
+              cookieOptions: {
+                domain:
+                  ".meetshawon.com",
+
+                path:
+                  "/",
+
+                sameSite:
+                  "lax" as const,
+
+                secure:
+                  true,
+              },
+            }
+          : {}),
+
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
           },
-        }
-      : {}),
 
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
+          setAll(
+            cookiesToSet,
+          ) {
+            cookiesToSet.forEach(
+              ({
+                name,
+                value,
+              }) => {
+                request.cookies.set(
+                  name,
+                  value,
+                );
+              },
+            );
+
+            cookiesToSet.forEach(
+              ({
+                name,
+                value,
+                options,
+              }) => {
+                response.cookies.set(
+                  name,
+                  value,
+                  {
+                    ...options,
+
+                    ...(usesSharedProductionCookies
+                      ? {
+                          domain:
+                            ".meetshawon.com",
+
+                          path:
+                            "/",
+
+                          sameSite:
+                            "lax" as const,
+
+                          secure:
+                            true,
+                        }
+                      : {}),
+                  },
+                );
+              },
+            );
+          },
+        },
       },
-
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => {
-          request.cookies.set(name, value);
-        });
-
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, {
-            ...options,
-            ...(usesSharedProductionCookies
-              ? {
-                  domain: ".meetshawon.com",
-                  path: "/",
-                  sameSite: "lax" as const,
-                  secure: true,
-                }
-              : {}),
-          });
-        });
-      },
-    },
-  });
+    );
 
   await supabase.auth.getUser();
 
