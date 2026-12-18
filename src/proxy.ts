@@ -6,6 +6,7 @@ import { SITE_STATUS } from "./app/config/siteStatus";
 
 const DRIVE_HOSTNAME = "drive.meetshawon.com";
 const LAB_HOSTNAME = "lab.meetshawon.com";
+const MEDIA_HOSTNAME = "media.meetshawon.com";
 
 function getHostname(request: NextRequest) {
   return (
@@ -40,6 +41,14 @@ function getLabRewritePath(pathname: string) {
 
   if (pathname === "/access-denied") {
     return "/lab/access-denied";
+  }
+
+  return null;
+}
+
+function getMediaRewritePath(pathname: string) {
+  if (pathname === "/") {
+    return "/media";
   }
 
   return null;
@@ -133,6 +142,9 @@ export async function proxy(request: NextRequest) {
   const isLabDomain =
     hostname === LAB_HOSTNAME || hostname === "lab.localhost";
 
+  const isMediaDomain =
+    hostname === MEDIA_HOSTNAME || hostname === "media.localhost";
+
   const isServiceDomain = isDriveDomain || isLabDomain;
 
   const mainWebsiteUnderMaintenance =
@@ -150,7 +162,8 @@ export async function proxy(request: NextRequest) {
     hostname === "meetshawon.com" ||
     hostname === "www.meetshawon.com" ||
     hostname === DRIVE_HOSTNAME ||
-    hostname === LAB_HOSTNAME;
+    hostname === LAB_HOSTNAME ||
+    hostname === MEDIA_HOSTNAME;
 
   // --------------------------------------------------
   // HIDE THE MAINTENANCE PAGE WHEN THIS HOST IS LIVE
@@ -212,9 +225,17 @@ export async function proxy(request: NextRequest) {
     ? getLabRewritePath(pathname)
     : null;
 
+  const mediaRewritePath =
+  isMediaDomain
+    ? getMediaRewritePath(
+        pathname,
+      )
+    : null;
+
   const hostnameRewritePath =
     driveRewritePath ??
-    labRewritePath;
+    labRewritePath ??
+    mediaRewritePath;
 
   if (hostnameRewritePath) {
     const rewriteUrl = request.nextUrl.clone();
