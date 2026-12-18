@@ -1776,7 +1776,7 @@ export default function Navbar() {
                 ================================================= */}
 
                 <div
-                  className={`absolute right-0 mt-3 w-72 origin-top-right overflow-hidden rounded-2xl border border-white/10 bg-[#102A2A] shadow-2xl transition-all duration-200 ${
+                  className={`absolute right-0 mt-3 max-h-[calc(100dvh-6rem)] w-72 origin-top-right overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#102A2A] shadow-2xl transition-all duration-200 ${
                     accountOpen
                       ? "visible scale-100 opacity-100"
                       : "invisible scale-95 opacity-0"
@@ -2501,7 +2501,7 @@ export default function Navbar() {
                     <div
                       className={`overflow-hidden transition-all duration-300 ease-out ${
                         mobileProfileOpen
-                          ? "max-h-[760px] opacity-100"
+                          ? "max-h-[1000px] opacity-100"
                           : "max-h-0 opacity-0"
                       }`}
                     >
