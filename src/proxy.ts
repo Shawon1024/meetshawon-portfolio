@@ -24,6 +24,9 @@ const LAB_HOSTNAME =
 const MEDIA_HOSTNAME =
   "media.meetshawon.com";
 
+const AI_HOSTNAME =
+  "ai.meetshawon.com";
+
 function getHostname(
   request: NextRequest,
 ) {
@@ -86,6 +89,16 @@ function getMediaRewritePath(
 ) {
   if (pathname === "/") {
     return "/media";
+  }
+
+  return null;
+}
+
+function getAiRewritePath(
+  pathname: string,
+) {
+  if (pathname === "/") {
+    return "/ai";
   }
 
   return null;
@@ -280,6 +293,12 @@ export async function proxy(
     hostname ===
       "media.localhost";
 
+  const isAiDomain =
+    hostname ===
+      AI_HOSTNAME ||
+    hostname ===
+      "ai.localhost";
+
   const isProductionLabDomain =
     hostname ===
     LAB_HOSTNAME;
@@ -288,10 +307,15 @@ export async function proxy(
     hostname ===
     MEDIA_HOSTNAME;
 
+  const isProductionAiDomain =
+    hostname ===
+    AI_HOSTNAME;
+
   const isServiceDomain =
     isDriveDomain ||
     isLabDomain ||
-    isMediaDomain;
+    isMediaDomain ||
+    isAiDomain;
 
   const mainWebsiteUnderMaintenance =
     SITE_STATUS.mode ===
@@ -319,7 +343,9 @@ export async function proxy(
     hostname ===
       LAB_HOSTNAME ||
     hostname ===
-      MEDIA_HOSTNAME;
+      MEDIA_HOSTNAME ||
+    hostname ===
+      AI_HOSTNAME;
 
   // --------------------------------------------------
   // HIDE THE MAINTENANCE PAGE WHEN THIS HOST IS LIVE
@@ -406,7 +432,7 @@ export async function proxy(
   // --------------------------------------------------
   // SERVICE-SUBDOMAIN PORTFOLIO ROUTING
   // --------------------------------------------------
-  // Lab and Media keep their own recognised service
+  // Lab, Media and AI keep their recognised service
   // routes. Other paths are redirected to the same
   // path on the main portfolio domain.
 
@@ -424,6 +450,11 @@ export async function proxy(
       pathname,
     ) !== null;
 
+  const isValidAiRoute =
+    getAiRewritePath(
+      pathname,
+    ) !== null;
+
   if (
     (
       isProductionLabDomain &&
@@ -432,6 +463,10 @@ export async function proxy(
     (
       isProductionMediaDomain &&
       !isValidMediaRoute
+    ) ||
+    (
+      isProductionAiDomain &&
+      !isValidAiRoute
     )
   ) {
     const mainWebsiteUrl =
@@ -483,10 +518,18 @@ export async function proxy(
         )
       : null;
 
+  const aiRewritePath =
+    isAiDomain
+      ? getAiRewritePath(
+          pathname,
+        )
+      : null;
+
   const hostnameRewritePath =
     driveRewritePath ??
     labRewritePath ??
-    mediaRewritePath;
+    mediaRewritePath ??
+    aiRewritePath;
 
   if (
     hostnameRewritePath
