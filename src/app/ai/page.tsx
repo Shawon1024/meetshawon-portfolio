@@ -15,10 +15,10 @@ import {
 
 export const metadata: Metadata = {
   title:
-    "Sentra — Coming Soon",
+    "Duha — Coming Soon",
 
   description:
-    "Sentra is a security and infrastructure intelligence workspace currently being developed by Meet Shawon.",
+    "Duha is a security and infrastructure intelligence workspace currently being developed by Meet Shawon.",
 
   alternates: {
     canonical:
@@ -50,10 +50,10 @@ export const metadata: Metadata = {
       "https://ai.meetshawon.com",
 
     siteName:
-      "Sentra by Meet Shawon",
+      "Duha by Meet Shawon",
 
     title:
-      "Sentra — Security and Infrastructure Intelligence",
+      "Duha — Security and Infrastructure Intelligence",
 
     description:
       "A focused AI workspace for defensive security, infrastructure, technical analysis and documentation. Coming soon.",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
       "summary_large_image",
 
     title:
-      "Sentra — Coming Soon",
+      "Duha — Coming Soon",
 
     description:
       "A security and infrastructure intelligence workspace by Meet Shawon.",
@@ -152,7 +152,7 @@ const developmentStages = [
   },
 ];
 
-export default function SentraComingSoonPage() {
+export default function DuhaComingSoonPage() {
   return (
     <main className="relative isolate overflow-hidden px-6 py-16 md:py-24">
       <div
@@ -170,14 +170,15 @@ export default function SentraComingSoonPage() {
         <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[var(--surface)]/70 shadow-2xl shadow-black/30 backdrop-blur-xl">
           <div className="border-b border-white/10 px-6 py-10 md:px-12 md:py-14">
             <div className="mx-auto max-w-4xl text-center">
-              <div className="mx-auto max-w-3xl rounded-3xl border border-white/80 bg-white p-5 shadow-xl shadow-black/15 sm:p-7">
+              <div className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-[#061a18] shadow-xl shadow-black/15">
                 <Image
-                  src="/sentra-logo.png"
-                  alt="Sentra by Meet Shawon"
-                  width={1086}
-                  height={362}
+                  src="/duha-logo.png"
+                  alt="Duha by Meet Shawon"
+                  width={960}
+                  height={344}
                   priority
-                  className="h-auto w-full"
+                  sizes="(max-width: 768px) 90vw, 768px"
+                  className="h-auto w-full rounded-3xl"
                 />
               </div>
 
@@ -199,7 +200,7 @@ export default function SentraComingSoonPage() {
               </h1>
 
               <p className="mx-auto mt-6 max-w-3xl text-base leading-8 text-gray-300 md:text-lg">
-                Sentra is being developed as a specialised AI workspace for
+                Duha is being developed as a specialised AI workspace for
                 defensive cybersecurity, infrastructure, technical analysis
                 and professional documentation.
               </p>
@@ -284,7 +285,7 @@ export default function SentraComingSoonPage() {
                 </p>
 
                 <p className="mt-4 leading-7 text-gray-400">
-                  Sentra is not publicly available yet. A private preview will
+                  Duha is not publicly available yet. A private preview will
                   be considered after the platform has been tested for
                   reliability, safety and appropriate access control.
                 </p>
@@ -357,7 +358,7 @@ export default function SentraComingSoonPage() {
         </div>
 
         <p className="mt-6 text-center text-xs leading-6 text-gray-500">
-          Sentra by Meet Shawon · Private development · No public access
+          Duha by Meet Shawon · Private development · No public access
         </p>
       </section>
     </main>
